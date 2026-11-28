@@ -11,8 +11,8 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "vocabulary_quiz.db"
-HOST = "127.0.0.1"
-PORT = 8000
+HOST = "0.0.0.0"
+PORT = int(__import__("os").environ.get("PORT", 8000))
 SESSIONS = {}  # In-memory sessions; server restart logs users out.
 
 def init_db():
