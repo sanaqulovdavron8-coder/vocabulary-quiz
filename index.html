@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Quiz</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --text:#172033; --muted:#687386; --primary:#365cf5; --border:#e5e9f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 18px 48px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:21px; }
+  .logo { width:42px; height:42px; display:grid; place-items:center; color:white; background:var(--primary); border-radius:14px; font-size:22px; }
+  .tag { color:#3349b8; background:#e9edff; border-radius:999px; padding:8px 13px; font-size:13px; font-weight:700; }
+  .hero { margin:24px 0 22px; }
+  h1 { font-size:clamp(28px,4vw,42px); margin:0 0 10px; letter-spacing:-1px; }
+  .sub { color:var(--muted); line-height:1.6; max-width:650px; margin:0; }
+  .grid { display:grid; grid-template-columns:1.2fr .8fr; gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:0 6px 24px rgba(26,42,80,.04); }
+  h2 { font-size:19px; margin:0 0 8px; }
+  .hint { font-size:13px; color:var(--muted); margin:0 0 16px; line-height:1.5; }
+  textarea { width:100%; min-height:180px; resize:vertical; border:1px solid #d8deea; border-radius:13px; padding:14px; font:15px/1.65 inherit; outline:none; background:#fbfcff; }
+  textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px #365cf51a; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  label { font-size:13px; color:var(--muted); font-weight:600; }
+  select, input { border:1px solid #d8deea; border-radius:10px; padding:10px 12px; background:white; color:var(--text); }
+  button { border:0; border-radius:12px; padding:12px 17px; background:var(--primary); color:white; font-weight:700; cursor:pointer; font-size:14px; }
+  button:hover { filter:brightness(.96); }
+  button.secondary { background:#eef1ff; color:#2c47d2; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+  .stat { background:#f7f8fc; border:1px solid var(--border); padding:15px; border-radius:14px; }
+  .stat strong { display:block; font-size:25px; margin-bottom:4px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .steps { display:grid; gap:12px; margin-top:16px; }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .num { flex:0 0 30px; height:30px; border-radius:10px; background:#eef1ff; color:#365cf5; display:grid; place-items:center; font-weight:800; }
+  .step b { display:block; font-size:14px; margin:2px 0 4px; }
+  .step small { color:var(--muted); line-height:1.5; }
+  .notice { margin-top:16px; padding:12px 14px; border-radius:12px; background:#fff8e8; color:#79520c; font-size:13px; line-height:1.5; }
+  .result { margin-top:18px; display:none; }
+  .question { padding:16px; border:1px solid var(--border); border-radius:14px; margin-top:12px; }
+  .question h3 { margin:0 0 12px; font-size:16px; }
+  .option { display:block; padding:10px 12px; margin:7px 0; border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+  .option input { margin-right:8px; }
+  footer { color:var(--muted); font-size:12px; text-align:center; margin-top:28px; }
+  @media(max-width:760px) { .grid { grid-template-columns:1fr; } header { align-items:flex-start; } .tag { font-size:11px; } .card { padding:18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">V</div> Vocabulary Quiz</div>
+    <div class="tag">BETA · 1-qadam</div>
+  </header>
+
+  <section class="hero">
+    <h1>So‘zlaringizdan test yarating</h1>
+    <p class="sub">Inglizcha lug‘atni kiriting va test tuzishni boshlang. Bu birinchi sinov versiyasi — hozircha kiritilgan so‘zlardan oddiy test namunasi tayyorlaydi.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Material kiriting</h2>
+      <p class="hint">Har bir qatorda inglizcha so‘z va uning tarjimasini yozing. Masalan: <b>Potential = salohiyat</b></p>
+      <textarea id="words" placeholder="Potential = salohiyat&#10;Diminish = kamaymoq&#10;Capacity = imkoniyat, sig‘im&#10;Risk = xavf"></textarea>
+      <div class="row">
+        <label for="amount">Savollar soni</label>
+        <select id="amount">
+          <option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option>
+        </select>
+        <label for="timer">Vaqt</label>
+        <select id="timer">
+          <option>10</option><option>20</option><option selected>30</option><option>60</option>
+        </select>
+        <span style="font-size:12px;color:#687386">soniya / savol</span>
+      </div>
+      <div class="row">
+        <button id="create">Test yaratish</button>
+        <button class="secondary" id="demo">Namuna yuklash</button>
+      </div>
+      <div class="result" id="result"></div>
+    </section>
+
+    <aside class="card">
+      <h2>Qanday ishlaydi?</h2>
+      <p class="hint">Hozirgi prototipda quyidagi imkoniyatlar bor:</p>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div><b>So‘zlarni kiriting</b><small>Inglizcha so‘z = o‘zbekcha tarjima</small></div></div>
+        <div class="step"><div class="num">2</div><div><b>Test sozlamasini tanlang</b><small>Savollar soni va vaqt</small></div></div>
+        <div class="step"><div class="num">3</div><div><b>Testni boshlang</b><small>Har savol uchun 4 ta javob varianti</small></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="wordCount">0</strong><span>So‘z kiritilgan</span></div>
+        <div class="stat"><strong id="quizCount">0</strong><span>Test yaratilgan</span></div>
+      </div>
+      <div class="notice">Eslatma: bu hali AI bilan PDF/Word tahlil qilmaydi va ma’lumotlarni serverda saqlamaydi. Bular keyingi bosqichlarda qo‘shiladi.</div>
+    </aside>
+  </div>
+
+  
+  <section class="card" id="accountCard" style="margin-top:18px">
+    <h2>Akkaunt</h2>
+    <p class="hint">Ro‘yxatdan o‘ting yoki akkauntingizga kiring. Bu versiyada akkauntlar lokal serverda ishlaydi.</p>
+    <div class="row">
+      <button class="secondary" id="showRegister" type="button">Ro‘yxatdan o‘tish</button>
+      <button class="secondary" id="showLogin" type="button">Kirish</button>
+      <button class="secondary" id="logoutButton" type="button" style="display:none">Chiqish</button>
+    </div>
+    <form id="accountForm" style="margin-top:14px;display:grid;gap:12px;max-width:440px">
+      <div id="nameWrap">
+        <label for="accountName">Ism</label><br>
+        <input id="accountName" type="text" placeholder="Ismingiz" maxlength="60" style="width:100%;margin-top:6px">
+      </div>
+      <div>
+        <label for="accountEmail">Email yoki login</label><br>
+        <input id="accountEmail" type="text" autocomplete="username" placeholder="Login kiriting" required maxlength="120" style="width:100%;margin-top:6px">
+      </div>
+      <div>
+        <label for="accountPassword">Parol</label><br>
+        <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Kamida 8 belgi" required minlength="8" maxlength="128" style="width:100%;margin-top:6px">
+      </div>
+      <button type="submit" id="accountSubmit">Akkaunt yaratish</button>
+      <p id="accountMessage" class="hint" style="margin:0"></p>
+      <p id="accountStatus" class="hint" style="margin:0"></p>
+    </form>
+  </section>
+
+
+
+  <section class="card" id="savedMaterialCard" style="margin-top:18px">
+    <h2>So‘zlarni saqlash</h2>
+    <p class="hint">Kiritgan so‘zlaringizni shu brauzerda saqlash yoki qayta yuklash mumkin. Bu hali akkauntga yoki internet serveriga bog‘lanmagan.</p>
+    <div class="row">
+      <button class="secondary" id="saveWords">So‘zlarni saqlash</button>
+      <button class="secondary" id="loadWords">Saqlangan so‘zlarni yuklash</button>
+      <button class="secondary" id="clearSavedWords">Saqlanganlarni o‘chirish</button>
+    </div>
+    <p class="hint" id="saveMessage" style="margin:12px 0 0"></p>
+  </section>
+
+
+  <section class="card" id="historyCard" style="margin-top:18px">
+    <h2>Testlar tarixi</h2>
+    <p class="hint">Testni tugatganingizdan keyin natijangiz shu brauzerda saqlanadi.</p>
+    <div class="row">
+      <button class="secondary" id="refreshHistory">Tarixni yangilash</button>
+      <button class="secondary" id="clearHistory">Tarixni tozalash</button>
+    </div>
+    <div id="historyList" style="margin-top:14px"></div>
+  </section>
+
+
+  <section class="card" id="serverCard" style="margin-top:18px">
+    <h2>Server bazasi (sinov)</h2>
+    <p class="hint">Ilova lokal serverga ulanganda material va test natijalarini SQLite bazasiga saqlash/yuklash mumkin. Har bir akkauntning materiallari va natijalari alohida saqlanadi. Bu hali lokal sinov.</p>
+    <div class="row">
+      <button class="secondary" id="sendToServer">Akkauntga so‘zlarni saqlash</button>
+      <button class="secondary" id="loadFromServer">Akkauntdan so‘zlarni olish</button>
+      <button class="secondary" id="syncHistory">Test tarixini akkauntga yuborish</button>
+    </div>
+    <p class="hint" id="serverMessage" style="margin:12px 0 0"></p>
+  </section>
+
+  <footer>Vocabulary Quiz · Dastlabki frontend prototipi</footer>
+</div>
+
+<script>
+const textarea = document.getElementById('words');
+const wordCount = document.getElementById('wordCount');
+const quizCount = document.getElementById('quizCount');
+const result = document.getElementById('result');
+let totalQuizzes = 0;
+let vocab = [];
+
+function parseWords() {
+  return textarea.value.split(String.fromCharCode(10)).map(line => {
+    const pos = line.indexOf('=');
+    if (pos < 0) return null;
+    const word = line.slice(0, pos).trim();
+    const meaning = line.slice(pos + 1).trim();
+    return word && meaning ? {word, meaning} : null;
+  }).filter(Boolean);
+}
+function updateCount() {
+  vocab = parseWords();
+  wordCount.textContent = vocab.length;
+}
+textarea.addEventListener('input', updateCount);
+document.getElementById('demo').addEventListener('click', () => {
+  textarea.value = [
+    'Potential = salohiyat',
+    'Diminish = kamaymoq',
+    'Capacity = imkoniyat, sig‘im',
+    'Risk = xavf',
+    'Exhaust = tugatmoq, holdan toydirmoq',
+    'Route = yo‘nalish',
+    'Desire = istak',
+    'Rare = noyob'
+  ].join(String.fromCharCode(10))
+  updateCount();
+});
+let quizTimer = null;
+let currentQuestions = [];
+let currentIndex = 0;
+let currentScore = 0;
+let secondsLeft = 10;
+
+
+const historyKey = 'vocabulary_quiz_test_history_v1';
+let quizSavedToHistory = false;
+
+function readHistory() {
+  try {
+    const raw = localStorage.getItem(historyKey);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function renderHistory() {
+  const host = document.getElementById('historyList');
+  const entries = readHistory();
+  host.innerHTML = '';
+  if (!entries.length) {
+    host.innerHTML = '<p class="hint">Hozircha test natijalari saqlanmagan.</p>';
+    return;
+  }
+  entries.forEach((entry, index) => {
+    const item = document.createElement('div');
+    item.className = 'question';
+    item.style.marginTop = '10px';
+    const date = new Date(entry.date);
+    const dateText = isNaN(date.getTime()) ? entry.date : date.toLocaleString('uz-UZ');
+    const pct = entry.total ? Math.round(entry.score / entry.total * 100) : 0;
+    item.innerHTML = '<h3>Test ' + (entries.length - index) + ' · ' + entry.score + ' / ' + entry.total + ' (' + pct + '%)</h3>' +
+      '<p class="hint" style="margin:0">' + escapeHtml(dateText) + '</p>';
+    host.appendChild(item);
+  });
+}
+function saveFinishedQuiz() {
+  if (quizSavedToHistory || !currentQuestions.length) return;
+  quizSavedToHistory = true;
+  try {
+    const entries = readHistory();
+    entries.unshift({
+      date: new Date().toISOString(),
+      score: currentScore,
+      total: currentQuestions.length
+    });
+    localStorage.setItem(historyKey, JSON.stringify(entries.slice(0, 100)));
+    renderHistory();
+  } catch (e) {
+    // If browser storage is unavailable, the quiz still finishes normally.
+  }
+}
+
+function showCurrentQuestion() {
+  if (quizTimer) clearInterval(quizTimer);
+  result.style.display = 'block';
+  result.innerHTML = '';
+  const total = currentQuestions.length;
+
+  if (currentIndex >= total) {
+    saveFinishedQuiz();
+    result.innerHTML = '<h2>Test tugadi!</h2><div class="notice">Natija: ' + currentScore + ' / ' + total + '</div><p class="hint">Natijangiz “Testlar tarixi” bo‘limiga saqlandi.</p>';
+    return;
+  }
+
+  const item = currentQuestions[currentIndex];
+  const wrong = vocab.filter(v => v.meaning !== item.meaning)
+    .map(v => v.meaning).sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [...wrong, item.meaning].sort(() => Math.random() - 0.5);
+  const correctIndex = options.indexOf(item.meaning);
+
+  const top = document.createElement('div');
+  top.innerHTML = '<h2>Test · ' + (currentIndex + 1) + ' / ' + total + '</h2>' +
+    '<p class="hint">Javobni tanlang. 10 soniya ichida javob bermasangiz, keyingi savol avtomatik chiqadi.</p>' +
+    '<div class="notice" id="countdown">Qolgan vaqt: 10 soniya</div>';
+  result.appendChild(top);
+
+  const box = document.createElement('div');
+  box.className = 'question';
+  const title = document.createElement('h3');
+  title.textContent = (currentIndex + 1) + '. “' + item.word + '” so‘zining tarjimasi?';
+  box.appendChild(title);
+
+  options.forEach((option, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'currentQuestion';
+    radio.value = String(j);
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(' ' + option));
+    label.addEventListener('click', () => {
+      if (quizTimer) clearInterval(quizTimer);
+      if (j === correctIndex) {
+        currentScore++;
+        label.style.borderColor = '#22a06b';
+        label.style.background = '#eaf8f1';
+      } else {
+        label.style.borderColor = '#dc4c4c';
+        label.style.background = '#fff0f0';
+        const correctLabel = box.querySelectorAll('.option')[correctIndex];
+        correctLabel.style.borderColor = '#22a06b';
+        correctLabel.style.background = '#eaf8f1';
+      }
+      box.querySelectorAll('input').forEach(input => input.disabled = true);
+      const feedback = document.createElement('div');
+      feedback.className = 'hint';
+      feedback.style.marginTop = '12px';
+      feedback.textContent = j === correctIndex ? 'To‘g‘ri!' : 'To‘g‘ri javob: ' + item.meaning;
+      box.appendChild(feedback);
+      feedback.textContent += ' Keyingi savol avtomatik chiqadi...';
+      setTimeout(() => {
+        currentIndex++;
+        showCurrentQuestion();
+      }, 1500);
+    });
+    box.appendChild(label);
+  });
+  result.appendChild(box);
+
+  secondsLeft = 10;
+  quizTimer = setInterval(() => {
+    secondsLeft--;
+    const countdown = document.getElementById('countdown');
+    if (countdown) countdown.textContent = 'Qolgan vaqt: ' + secondsLeft + ' soniya';
+    if (secondsLeft <= 0) {
+      clearInterval(quizTimer);
+      box.querySelectorAll('input').forEach(input => input.disabled = true);
+      const correctLabel = box.querySelectorAll('.option')[correctIndex];
+      correctLabel.style.borderColor = '#22a06b';
+      correctLabel.style.background = '#eaf8f1';
+      const feedback = document.createElement('div');
+      feedback.className = 'hint';
+      feedback.style.marginTop = '12px';
+      feedback.textContent = 'Vaqt tugadi. To‘g‘ri javob: ' + item.meaning;
+      box.appendChild(feedback);
+      feedback.textContent += ' Keyingi savol avtomatik chiqadi...';
+      setTimeout(() => {
+        currentIndex++;
+        showCurrentQuestion();
+      }, 1500);
+    }
+  }, 1000);
+}
+
+document.getElementById('create').addEventListener('click', () => {
+  updateCount();
+  if (quizTimer) clearInterval(quizTimer);
+  if (vocab.length < 4) {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="notice">Kamida 4 ta so‘z va tarjimasini kiriting. Har bir qatorda “English = Uzbek” shaklidan foydalaning.</div>';
+    return;
+  }
+  const requested = Number(document.getElementById('amount').value);
+  currentQuestions = [...vocab].sort(() => Math.random() - 0.5).slice(0, Math.min(requested, vocab.length));
+  currentIndex = 0;
+  currentScore = 0;
+  quizSavedToHistory = false;
+  totalQuizzes++;
+  quizCount.textContent = totalQuizzes;
+  showCurrentQuestion();
+});
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+updateCount();
+
+
+let accountMode = 'register';
+const accountMessage = document.getElementById('accountMessage');
+const accountStatus = document.getElementById('accountStatus');
+const accountSubmit = document.getElementById('accountSubmit');
+const nameWrap = document.getElementById('nameWrap');
+function setAccountMode(mode) {
+  accountMode = mode;
+  nameWrap.style.display = mode === 'register' ? 'block' : 'none';
+  accountSubmit.textContent = mode === 'register' ? 'Akkaunt yaratish' : 'Kirish';
+  accountMessage.textContent = '';
+}
+async function accountApi(path, options = {}) {
+  const response = await fetch(path, {
+    headers: {'Content-Type':'application/json', ...(options.headers || {})},
+    ...options
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'So‘rov bajarilmadi');
+  return data;
+}
+async function refreshAccountStatus() {
+  try {
+    const data = await accountApi('/api/me');
+    if (data.user) {
+      accountStatus.textContent = 'Kirdingiz: ' + data.user.username;
+      document.getElementById('logoutButton').style.display = 'inline-block';
+      accountMessage.textContent = 'Akkaunt faol. Material va test tarixingiz akkauntingizga bog‘lanadi.';
+    } else {
+      accountStatus.textContent = 'Hozir akkauntga kirmagansiz.';
+      document.getElementById('logoutButton').style.display = 'none';
+    }
+  } catch (e) {
+    accountStatus.textContent = 'Serverga ulanish yo‘q.';
+  }
+}
+document.getElementById('showRegister').addEventListener('click', () => setAccountMode('register'));
+document.getElementById('showLogin').addEventListener('click', () => setAccountMode('login'));
+document.getElementById('accountForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const username = document.getElementById('accountEmail').value.trim();
+  const password = document.getElementById('accountPassword').value;
+  const name = document.getElementById('accountName').value.trim();
+  try {
+    const data = await accountApi(accountMode === 'register' ? '/api/register' : '/api/login', {
+      method: 'POST',
+      body: JSON.stringify({username, password, name})
+    });
+    accountMessage.textContent = data.message || 'Muvaffaqiyatli.';
+    await refreshAccountStatus();
+  } catch (e) {
+    accountMessage.textContent = e.message;
+  }
+});
+document.getElementById('logoutButton').addEventListener('click', async () => {
+  try {
+    await accountApi('/api/logout', {method:'POST', body:'{}'});
+    accountMessage.textContent = 'Akkauntdan chiqdingiz.';
+    await refreshAccountStatus();
+  } catch (e) {
+    accountMessage.textContent = e.message;
+  }
+});
+refreshAccountStatus();
+
+</script>
+</body>
+</html>
